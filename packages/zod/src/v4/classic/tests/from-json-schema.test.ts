@@ -1264,3 +1264,30 @@ test("__proto__ annotation key reaches the registry", () => {
   expect(Object.prototype.hasOwnProperty.call(meta, "__proto__")).toBe(true);
   expect(meta.__proto__).toEqual({ custom: 1 });
 });
+
+test("propertyNames does not grant exemption from additionalProperties: false (issue #6403)", () => {
+  const schema = fromJSONSchema({
+    type: "object",
+    propertyNames: { pattern: "^S_" },
+    additionalProperties: false,
+  });
+
+  // Since properties is empty and additionalProperties is false,
+  // NO additional properties are allowed, even if they match propertyNames.
+  expect(() => schema.parse({ S_name: "ok" })).toThrow();
+  expect(() => schema.parse({ X_A: false })).toThrow();
+});
+
+test("propertyNames does not grant exemption from additionalProperties: false with properties present (issue #6403)", () => {
+  const schema = fromJSONSchema({
+    type: "object",
+    properties: {
+      S_name: { type: "string" },
+    },
+    propertyNames: { pattern: "^S_" },
+    additionalProperties: false,
+  });
+
+  expect(schema.parse({ S_name: "ok" })).toEqual({ S_name: "ok" });
+  expect(() => schema.parse({ S_extra: "ok" })).toThrow();
+});
