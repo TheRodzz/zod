@@ -529,6 +529,26 @@ test("propertyNames alongside additionalProperties: false", () => {
   expect(() => schema.parse({ c: "z" })).toThrow();
 });
 
+test("propertyNames without properties alongside additionalProperties: false", () => {
+  const schema = fromJSONSchema({
+    type: "object",
+    propertyNames: { pattern: "^S_" },
+    additionalProperties: false,
+  });
+  expect(() => schema.parse({ S_name: "ok" })).toThrow();
+  expect(() => schema.parse({ X_A: false })).toThrow();
+});
+
+test("propertyNames with properties alongside additionalProperties: false", () => {
+  const schema = fromJSONSchema({
+    type: "object",
+    properties: { S_known: { type: "string" } },
+    propertyNames: { type: "string", pattern: "^S_" },
+    additionalProperties: false,
+  });
+  expect(() => schema.parse({ S_known: "ok", X_A: 1 })).toThrow();
+});
+
 test("propertyNames alongside patternProperties", () => {
   const schema = fromJSONSchema({
     type: "object",
