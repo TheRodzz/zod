@@ -1025,6 +1025,38 @@ optionalYoda.def.innerType; // ZodMiniLiteral<"yoda">
 </Tab>
 </Tabs>
 
+### Exact optionals
+
+To make a schema *optional* without widening the value type to include `undefined` (which is what `.optional()` does). In an object, an absent key passes but an explicit `undefined` is rejected.
+
+<Tabs groupId="lib" items={["Zod", "Zod Mini"]}>
+<Tab value="Zod">
+```ts
+z.exactOptional(z.string()); // or z.string().exactOptional()
+```
+</Tab>
+<Tab value="Zod Mini">
+```ts
+z.exactOptional(z.string());
+```
+</Tab>
+</Tabs>
+
+```ts
+const schema = z.object({
+  a: z.string().exactOptional(),
+  b: z.string().optional(),
+});
+// z.infer<typeof schema> → { a?: string; b?: string | undefined }
+
+schema.parse({}); // {}
+schema.parse({ a: "hello" }); // { a: "hello" }
+schema.safeParse({ a: undefined }).success; // false
+schema.safeParse({ b: undefined }).success; // true
+```
+
+The runtime rejection of explicit `undefined` happens regardless of your tsconfig, but the type-level difference only affects your code when `exactOptionalPropertyTypes: true` is enabled in `tsconfig.json`. Otherwise, TypeScript still lets you assign `{ a: undefined }` to `{ a?: string }`.
+
 ## Nullables
 
 To make a schema *nullable* (that is, to allow `null` inputs).
