@@ -1547,6 +1547,27 @@ describe("toJSONSchema", () => {
     expect(minItems(z.tuple([z.string(), z.string().optional().catch("x")]), "input")).toBe(1);
   });
 
+  
+  test("tuple with rest element closed constraint - issue #6455", () => {
+    const schema = z.tuple([z.string()], z.number());
+    const draft2020 = z.toJSONSchema(schema, { target: "draft-2020-12" });
+    expect(draft2020.items).toEqual({ type: "number" });
+    expect(draft2020.minItems).toBe(1);
+    
+    const draft7 = z.toJSONSchema(schema, { target: "draft-7", io: "input" });
+    expect(draft7.additionalItems).toEqual({ type: "number" });
+    expect(draft7.minItems).toBe(1);
+  });
+
+  
+  test("tuple parity without rest - issue #6455", () => {
+    const schema = z.tuple([z.string(), z.number()]);
+    const draft2020 = z.toJSONSchema(schema, { target: "draft-2020-12" });
+    expect(draft2020.items).toBe(false);
+    expect(draft2020.minItems).toBe(2);
+    expect(draft2020.maxItems).toBe(2);
+  });
+
   test("promise", () => {
     const schema = z.promise(z.string());
     expect(z.toJSONSchema(schema)).toMatchInlineSnapshot(`
