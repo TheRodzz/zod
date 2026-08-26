@@ -1308,3 +1308,24 @@ test("__proto__ annotation key reaches the registry", () => {
   expect(Object.prototype.hasOwnProperty.call(meta, "__proto__")).toBe(true);
   expect(meta.__proto__).toEqual({ custom: 1 });
 });
+
+test("object with minProperties and maxProperties", () => {
+  const schema = fromJSONSchema({
+    type: "object",
+    minProperties: 2,
+    maxProperties: 3,
+  });
+  
+  expect(schema.parse({ a: 1, b: 2 })).toEqual({ a: 1, b: 2 });
+  expect(schema.parse({ a: 1, b: 2, c: 3 })).toEqual({ a: 1, b: 2, c: 3 });
+  
+  const tooSmallResult = schema.safeParse({ a: 1 });
+  expect(tooSmallResult.success).toBe(false);
+  expect(tooSmallResult.error!.issues[0]!.code).toBe("too_small");
+  expect((tooSmallResult.error!.issues[0] as any).minimum).toBe(2);
+
+  const tooBigResult = schema.safeParse({ a: 1, b: 2, c: 3, d: 4 });
+  expect(tooBigResult.success).toBe(false);
+  expect(tooBigResult.error!.issues[0]!.code).toBe("too_big");
+  expect((tooBigResult.error!.issues[0] as any).maximum).toBe(3);
+});
