@@ -806,6 +806,18 @@ test("lazy basic", () => {
   invalid(aot, 123);
 });
 
+test("lazy async callback throws ZodAsyncError", () => {
+  const schema = z.lazy(() => z.string().transform(async (v) => v));
+  const compiled = compile(schema);
+  expect(() => compiled.safeParse("a")).toThrow($ZodAsyncError);
+});
+
+test("lazy async refine throws ZodAsyncError", () => {
+  const schema = z.lazy(() => z.string().refine(async () => true));
+  const compiled = compile(schema);
+  expect(() => compiled.safeParse("a")).toThrow($ZodAsyncError);
+});
+
 test("lazy recursive schemas are refused, and still parse through the runtime", () => {
   interface Node {
     value: string;
